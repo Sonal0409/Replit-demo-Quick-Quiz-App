@@ -132,5 +132,18 @@ app.get("/api/leaderboard", (req, res) => {
   res.json(top);
 });
 
+app.get("/api/quizzes/:id/leaderboard", (req, res) => {
+  const quiz = findQuiz(req.params.id);
+  if (!quiz) return res.status(404).json({ error: "Quiz not found" });
+
+  const top = leaderboard
+    .filter((entry) => entry.quizId === quiz.id)
+    .sort((a, b) => b.score - a.score || b.at - a.at)
+    .slice(0, 8)
+    .map((entry) => ({ name: entry.name, score: entry.score, total: entry.total, quiz: quiz.title }));
+
+  res.json(top);
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => console.log("Quick Quiz running on port " + PORT));
